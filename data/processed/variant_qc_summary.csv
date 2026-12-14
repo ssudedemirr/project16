@@ -1,0 +1,16 @@
+check,result
+Total variants,2
+Missing chromosome,0
+Missing position,0
+Missing genotype,0
+Duplicate variants,0
+Invalid positions,0
+Missing quality,2
+PASS variants,0
+Missing FILTER information (.),2
+Other FILTER values,0
+Multi-allelic records,0
+Faulty lines skipped,0
+Genome build,GRCh38
+gVCF reference blocks skipped,0
+0/0 rows removed,0

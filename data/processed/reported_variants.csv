@@ -1,0 +1,3 @@
+case_id,sample_id,variant_id,gene,gene_id,chromosome,position,reference_allele,alternate_allele,genome_assembly,genotype,acmg_classification
+PMID_37947183_Family_F4_individual_P5,Family F4 individual P5,c1128_1129del_CRELD1_NM_001077415v3,CRELD1,HGNC:14630,3,9944441,CTG,C,GRCh38,0/1,PATHOGENIC
+PMID_37947183_Family_F4_individual_P5,Family F4 individual P5,c575GtoA_CRELD1_NM_001077415v3,CRELD1,HGNC:14630,3,9940964,G,A,GRCh38,0/1,PATHOGENIC

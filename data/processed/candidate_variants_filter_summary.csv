@@ -1,0 +1,7 @@
+step,rows,variants,answer_key_present,gnomad_api_errors
+input (multi-allelic split),7,7,True,
+genotype not missing,7,7,True,
+genotype carries ALT,7,7,True,
+VEP: protein-relevant consequence,7,7,True,
+gnomAD: AF <= 0.01 or absent,7,7,True,0.0
+ClinVar added (no filtering),7,7,True,

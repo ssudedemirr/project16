@@ -1,0 +1,8 @@
+sample_id,chromosome,position,variant_id,reference_allele,alternate_allele,quality,filter,genotype,genome_build,filter_pass,filter_missing,missing_gt,hom_ref,multi_allelic,is_causal
+Family_F4_individual_P5,1,180502184,c82dup_ACBD6_NM_032360v4,A,AC,,.,1/1,GRCh38,False,True,False,False,False,False
+Family_F4_individual_P5,2,199349041,c832del_SATB2_NM_001172509v1,TG,T,,.,0/1,GRCh38,False,True,False,False,False,False
+Family_F4_individual_P5,3,9940964,c575GtoA_CRELD1_NM_001077415v3,G,A,,.,0/1,GRCh38,False,True,False,False,False,True
+Family_F4_individual_P5,3,9944441,c1128_1129del_CRELD1_NM_001077415v3,CTG,C,,.,0/1,GRCh38,False,True,False,False,False,True
+Family_F4_individual_P5,12,114385521,c710GtoA_TBX5_NM_181486v4,C,T,,.,0/1,GRCh38,False,True,False,False,False,False
+Family_F4_individual_P5,15,48463141,c5165CtoG_FBN1_NM_000138v5,G,C,,.,0/1,GRCh38,False,True,False,False,False,False
+Family_F4_individual_P5,17,31229155,c2540TtoC_NF1_NM_001042492v3,T,C,,.,0/1,GRCh38,False,True,False,False,False,False
