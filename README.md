@@ -72,6 +72,7 @@ Annotation sources must always match the genome build of the dataset.
 Reduces the variant table with general rules. It does not score or rank. Order: (1) drop missing genotypes and rows without an ALT allele; (2) Ensembl VEP: keep protein-relevant consequences; (3) gnomAD: keep allele frequency <= 1 % or absent; (4) ClinVar: annotation only. The filtering reuses the Module 2 annotation functions (VEP, gnomAD, ClinVar); the output of Module 2 itself is `annotated_variants.csv`.
 
 - The answer key is never used to filter, only to log whether the answer variant is still present after each step.
+- **Requires the Module 2 files.** `modules/variant_filter.py` imports `api_utils.py`, `ensembl_annotation.py`, `gnomad_annotation.py`, `clinvar_annotation.py` and `variant_annotation.py`.
 - Variants absent from gnomAD and variants where VEP failed are kept (flagged), not dropped. The `FILTER` column is not used.
 - Thresholds (`MAX_AF`, `KEEP_CONSEQUENCES`) are at the top of `modules/variant_filter.py`.
 - Failed gnomAD requests (e.g. HTTP 429) are retried; the summary column `gnomad_api_errors` must be 0 before the result is used. Check `vep_status` and `clinvar_status` for `api_error` as well.
