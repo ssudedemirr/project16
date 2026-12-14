@@ -79,6 +79,20 @@ Reduces the variant table with general rules. It does not score or rank. Order: 
 - If a finished result still has failed gnomAD rows, a second run repairs only those rows; `--force` (or `FORCE_RERUN = True`) filters from scratch.
 - Limits: non-coding variants are dropped; multi-allelic records are split per ALT allele but the genotype is not split. Numbers for the EGA case are in the report.
   
+## Module 2: Variant Annotation
+
+Adds evidence from three public databases to every candidate variant. It does not filter, score or rank. Run as Step 10 of `main.py` (switches `RUN_ANNOTATION`, `ANNOTATE_EGA`) or alone with `python -m modules.variant_annotation`.
+
+- **Input:** `candidate_variants.csv` from the variant filtering (test: `data/processed/`, EGA: `data/processed/ega/`). The first annotation columns added by the filter are removed and queried again, so every output row comes from one query run.
+- **Output:** `annotated_variants.csv` and `annotated_variants_provenance.json` (API, dataset release and query date), written next to the input. EGA output stays in `data/processed/ega/` and is never committed.
+- **Sources** (always matched to the genome build of the dataset):
+  - Ensembl VEP REST: gene, transcript, consequence, impact, SIFT, PolyPhen (GRCh37: `grch37.rest.ensembl.org`, GRCh38: `rest.ensembl.org`)
+  - gnomAD GraphQL API: allele frequency, popmax AF, per-population AF (GRCh37: `gnomad_r2_1`, GRCh38: `gnomad_r4`)
+  - ClinVar via NCBI E-utilities: clinical significance, review status, stars, conditions
+- **Matching:** exact chromosome, position, REF and ALT; multi-allelic records are split into one row per ALT allele; a `chr` prefix is removed. Only these four values are sent to the APIs, never sample IDs or genotypes.
+- **Missing data:** missing annotations stay NA (never 0 or "benign"). `missing_data_flag` is True when anything is missing and `missing_fields` says what and why, e.g. `gnomad_af(not_found)`. Failed requests are retried with a pause (HTTP 429/5xx).
+- Details: `docs/annotation.md`. Demo on the public test patient: `notebooks/module2_annotation_demo.ipynb`. Tests: `python -m pytest tests/test_annotation.py -v` (mocked API replies, no internet).
+
 ## Processed Data Files
 
 `main.py` writes CSV files that all other parts read. Column names are the same for both datasets, only the rows differ.

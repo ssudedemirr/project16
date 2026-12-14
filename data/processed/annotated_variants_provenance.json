@@ -1,0 +1,41 @@
+{
+  "query_date": "2026-12-14 13:41 UTC",
+  "genome_builds": [
+    "GRCh38"
+  ],
+  "matching_method": "exact chromosome, position, REF and ALT; multi-allelic ALT split into one row per allele; 'chr' prefix removed",
+  "ensembl_vep": {
+    "GRCh38": {
+      "server": "https://rest.ensembl.org",
+      "endpoint": "POST /vep/homo_sapiens/region",
+      "version": "Ensembl REST, release 116"
+    }
+  },
+  "gnomad": {
+    "GRCh38": {
+      "api": "https://gnomad.broadinstitute.org/api",
+      "dataset": "gnomad_r4"
+    }
+  },
+  "clinvar": {
+    "api": "NCBI E-utilities esearch + esummary, db=clinvar",
+    "note": "ClinVar is updated weekly; query_date identifies the release used"
+  },
+  "counts": {
+    "rows": 7,
+    "unique_variants": 7,
+    "rows_with_missing_data": 2,
+    "vep_status": {
+      "ok": 7
+    },
+    "gnomad_status": {
+      "ok": 5,
+      "not_found": 2
+    },
+    "clinvar_match": {
+      "exact": 5,
+      "position_only": 1,
+      "not_found": 1
+    }
+  }
+}

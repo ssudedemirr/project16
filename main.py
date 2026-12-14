@@ -17,10 +17,15 @@ Notes
   sends a large number of variants to VEP and takes hours, so it is switched off by default
   (FILTER_EGA).
 - Step 9 for the test data only runs together with RUN_TEST_DATA (the switches are shared).
+- Step 10 (Module 2): annotation of candidate_variants.csv with Ensembl VEP,
+  gnomAD and ClinVar -> annotated_variants.csv (+ _provenance.json) in the same
+  folder. The EGA candidates are read from data/processed/ega/ and the output
+  stays there (never pushed to GitHub). Skipped if the candidate file is missing.
 - The next modules (scoring, ranking) will be called from here.
 """
 
 from modules import data_loader, variant_filter
+from modules import variant_annotation  # Module 2
 
 # ---- Settings ----
 RUN_TEST_DATA = True                 # Steps 2-5: Phenopacket Store test data
@@ -29,6 +34,8 @@ N_CONTROLS = data_loader.N_CONTROLS  # Number of control variants (0 = no contro
 SEED = data_loader.SEED              # Fixed random seed for control selection
 RUN_FILTER = True                    # Step 9: variant filtering (test data: seconds)
 FILTER_EGA = False                   # Step 9 for EGA: takes hours, needs EGA files
+RUN_ANNOTATION = True                # Step 10 (Module 2): annotate candidate variants
+ANNOTATE_EGA = True                  # Step 10 for EGA: needs data/processed/ega/candidate_variants.csv
 
 
 def section(title):
@@ -60,6 +67,10 @@ def main():
     if RUN_FILTER:
         section("Step 9 - Variant filtering (VEP, gnomAD, ClinVar)")
         variant_filter.run_settings(run_test=RUN_TEST_DATA, run_ega=FILTER_EGA)
+
+    if RUN_ANNOTATION:
+        section("Step 10 - Module 2: variant annotation (VEP, gnomAD, ClinVar)")
+        variant_annotation.run_settings(run_test=RUN_TEST_DATA, run_ega=ANNOTATE_EGA)
 
 
 if __name__ == "__main__":
