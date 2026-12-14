@@ -1,0 +1,46 @@
+{
+  "created_utc": "2026-12-14 21:51",
+  "hpo_ontology_version": "hp/releases/2026-12-09",
+  "gene_file": {
+    "file_name": "phenotype_to_genes.txt",
+    "size_mb": 64.2,
+    "modified_utc": "2026-12-14 16:08",
+    "sha256": "b49683b6cd3e89660367dc83367cee6fa32c55ce681dfbcc96f4b666f70463ab"
+  },
+  "method": "Jaccard similarity: patient present HPO terms vs. HPO terms of the gene (gene file already includes the more general terms); excluded terms ignored",
+  "ic_scores": "hpo_simgic = IC-weighted Jaccard; hpo_resnik = Resnik best-match average (patient term -> most informative more-general term the gene has); hpo_resnik_norm = hpo_resnik / ln(number of genes); *_percentile = fraction of all HPO genes with a lower score; hpo_resnik_pvalue = share of 1,000 random term sets (same size as the patient's) with a Resnik score >= the real one, only for the genes of the variants. IC = -ln(genes with term / all genes), computed from the gene file. Validated on Phenopacket Store, see docs/phenotype_similarity.md.",
+  "gene_disease_file": {
+    "file_name": "genes_to_disease.txt",
+    "size_mb": 1.4,
+    "modified_utc": "2026-12-14 21:25",
+    "sha256": "21aab8cb142944b7e1df61c08d4351c7ca5cdd9445f970a8a6c267a33100c12f"
+  },
+  "disease_names_file": {
+    "file_name": "phenotype.hpoa",
+    "size_mb": 34.6,
+    "modified_utc": "2026-12-14 21:25",
+    "sha256": "ea804e729c3560e095bfe88b475911006c4abc9150bd64eedb7a0cb0d84e9f74"
+  },
+  "ic_scores_error": null,
+  "n_genes_compared": 5283,
+  "patient_terms": {
+    "hpo_version": "hp/releases/2026-12-09",
+    "terms_present_in_file": 20,
+    "terms_used": 20,
+    "duplicates_removed": 0,
+    "status_counts": {
+      "ok": 20,
+      "alt_id_replaced": 0,
+      "obsolete_replaced": 0,
+      "obsolete_no_replacement": 0,
+      "unknown": 0,
+      "bad_format": 0
+    }
+  },
+  "n_dropped_terms": 0,
+  "n_replaced_terms": 0,
+  "rows": 7,
+  "hpo_status_counts": {
+    "ok": 7
+  }
+}

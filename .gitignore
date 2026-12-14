@@ -14,3 +14,8 @@ __pycache__/
 .pytest_cache/
 ega_config.json
 results/ega/
+# HPO files are too large, so they must not be committed (download them, see README)
+data/raw/hp.obo
+data/raw/phenotype_to_genes.txt
+data/raw/genes_to_disease.txt
+data/raw/phenotype.hpoa

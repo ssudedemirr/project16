@@ -21,14 +21,13 @@ Phenopacket data by combining multi-source evidence from **Ensembl VEP**, **gnom
 - `modules/load_data.py`: reads the processed CSV files (`load_data("test")` / `load_data("ega")`); the other parts use it as their input
 - `modules/select_cases.py`: reproduces how the two test cases were chosen (counts and gene symbols only)
 - `modules/variant_annotation.py`, `ensembl_annotation.py`, `gnomad_annotation.py`, `clinvar_annotation.py`, `api_utils.py`: Module 2, variant annotation (Ensembl VEP, gnomAD, ClinVar), described in `docs/annotation.md`
-- `modules/gene_phenotype_mapping.py`, `hpo_parser.py`, `phenotype_similarity.py`, `phenotype_scoring.py`, `phenotype_analysis.py`: HPO phenotype similarity (Jaccard score + comparison scores), described in `docs/phenotype_similarity.md`
-- `modules/validate_phenotype_scores.py`, `summarize_validation.py`: test of the HPO scores on known Phenopacket Store cases (results in `docs/phenotype_scores_explained.md`; input zip and result files are not stored in git)
+- `modules/gene_phenotype_mapping.py`, `hpo_parser.py`, `phenotype_jaccard.py`, `phenotype_ic_similarity.py`, `phenotype_analysis.py`: HPO phenotype similarity (Jaccard, Resnik and a p-value), described in `docs/phenotype_similarity.md`
+- `modules/validate_phenotype_scores.py`, `summarize_validation.py`: test of the HPO scores on known Phenopacket Store cases (results in `docs/phenotype_similarity.md`, section 6; input zip and result files are not stored in git)
 - `ega_config_example.json`: template of the local EGA config (see "How to Run")
 - `tests/`: unit tests (`python -m pytest tests -v`); `tests/smoke_test_live.py` is a live check that needs internet
 - `docs/case_selection.md`: why these two cases were chosen and how this was checked
 - `docs/annotation.md`: how the Module 2 annotation works (sources, matching, missing data)
-- `docs/phenotype_similarity.md`: how the HPO similarity works (method, columns, first results, limits)
-- `docs/phenotype_concepts.md`: the terms used in the HPO part in plain words (IC, Jaccard, percentile, ...)
+- `docs/phenotype_similarity.md`: how the HPO similarity works (columns, terms in plain words, method, test on known cases, limits)
 - `data_inventory.md`: dataset versions, counts, and limitations
 - `.gitignore`: excludes controlled-access EGA files, the local EGA config, VCF/gVCF files, and patient-level records
 - `data/`, `results/`: pipeline data and outputs
@@ -93,6 +92,19 @@ Adds evidence from three public databases to every candidate variant. It does no
 - **Missing data:** missing annotations stay NA (never 0 or "benign"). `missing_data_flag` is True when anything is missing and `missing_fields` says what and why, e.g. `gnomad_af(not_found)`. Failed requests are retried with a pause (HTTP 429/5xx).
 - Details: `docs/annotation.md`. Demo on the public test patient: `notebooks/module2_annotation_demo.ipynb`. Tests: `python -m pytest tests/test_annotation.py -v` (mocked API replies, no internet).
 
+## Module 3: HPO Phenotype Similarity
+
+`modules/phenotype_analysis.py` compares the patient's HPO terms with the known HPO terms of the gene of each annotated variant
+and writes `hpo_similarity.csv` (one row per variant).
+
+- Scores: `hpo_similarity` (Jaccard, proposal score), `hpo_resnik` (raw), `hpo_resnik_norm` (0-1), `hpo_resnik_percentile` (0-1, input H for scoring), `hpo_resnik_pvalue` (small = unlikely by chance; only for the genes of the variants).
+- Missing stays missing: no gene, an unknown gene or a patient without HPO terms gives NA and a reason in `hpo_status` (`hpo_missing_flag == True`), never 0.
+- Join with the annotation table on `variant_key`. The gene column is called `hpo_gene` and the flag `hpo_missing_flag`, so they do not clash with `gene` and `missing_data_flag`.
+- Uses four public HPO files (release 2026-12-09) in `data/raw/`: `hp.obo`, `phenotype_to_genes.txt` (needed), `genes_to_disease.txt` and `phenotype.hpoa` (optional: disease codes and names in `hpo_disease_count`, `hpo_diseases`, `hpo_disease_names`; information only, no score uses them). `main.py` downloads the missing ones automatically (about 60 MB, once; switch `HPO_DOWNLOAD`). They are in `.gitignore`. Without internet, put them there by hand (https://github.com/obophenotype/human-phenotype-ontology/releases); if a needed file is missing, the step is skipped and the pipeline continues.
+- The Phenopacket Store test patient only checks that the pipeline runs. It is not project data. The EGA input and output stay in `data/processed/ega/`.
+- Details (terms in plain words, method, test on known cases, limits): `docs/phenotype_similarity.md`.
+- Reading order of the code: `phenotype_analysis.py` (the flow) -> `hpo_parser.py` (patient terms) -> `gene_phenotype_mapping.py` (gene terms) -> `phenotype_jaccard.py` (Jaccard) -> `phenotype_ic_similarity.py` (Resnik, SimGIC, percentiles). Tests: `tests/test_phenotype.py`.
+
 ## Processed Data Files
 
 `main.py` writes CSV files that all other parts read. Column names are the same for both datasets, only the rows differ.
@@ -109,6 +121,7 @@ Adds evidence from three public databases to every candidate variant. It does no
 | `variant_qc_summary.csv` | test + EGA | `check, result` |
 | `candidate_variants.csv` | test + EGA | output of the variant filtering: filtered variants + VEP, gnomAD and ClinVar columns |
 | `candidate_variants_filter_summary.csv` | test + EGA | one row per filter step; the gnomAD row has `gnomad_api_errors` (must be 0) |
+| `hpo_similarity.csv` | test + EGA | output of Module 3: `sample_id, variant_key, hpo_gene, hpo_similarity, hpo_resnik, hpo_resnik_norm, hpo_resnik_percentile, ..., hpo_status, hpo_missing_flag, hpo_version` |
 | `patient_diseases.csv` | EGA | `case_id, disease_id, disease_label` |
 | `known_genes.csv` | EGA | `case_id, gene_symbol` (kept for reference only) |
 | `known_gene_variants.csv` | EGA | same columns as `clean_variants.csv`, only variants inside the documented causative gene |
