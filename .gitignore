@@ -1,0 +1,16 @@
+data/raw/ega/
+data/processed/ega/
+data/raw/all_phenopackets.zip
+*.vcf
+*.vcf.gz
+*.g.vcf.gz
+*_phenopacket.json
+ega_credentials.json
+.DS_Store
+.Rhistory
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+ega_config.json
+results/ega/
