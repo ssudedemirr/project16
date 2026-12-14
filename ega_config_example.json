@@ -1,0 +1,19 @@
+{
+  "case": "caseN",
+  "role": "IC",
+  "chromosomes": ["CHROM"],
+  "truth": {
+    "gene": "GENE_SYMBOL",
+    "chromosome": "CHROM",
+    "position": 12345,
+    "reference_allele": "A",
+    "alternate_allele": "C",
+    "genome_assembly": "GRCh37",
+    "genotype": "1/1"
+  },
+  "fallback_gene_regions": {
+    "GRCh37": {
+      "GENE_SYMBOL": {"chromosome": "CHROM", "start": 12000, "end": 13000}
+    }
+  }
+}
