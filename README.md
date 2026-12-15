@@ -9,7 +9,7 @@ Phenopacket data by combining multi-source evidence from **Ensembl VEP**, **gnom
 | Module 1: data preparation and variant filtering (`main.py`, `modules/data_loader.py`, `modules/variant_filter.py`) | Done |
 | Module 2: variant annotation (`modules/variant_annotation.py`, `ensembl_annotation.py`, `gnomad_annotation.py`, `clinvar_annotation.py`, `api_utils.py`) | Done |
 | HPO phenotype similarity (`modules/phenotype_*.py`, `hpo_parser.py`) | Done |
-| Scoring, ranking | In progress |
+| Scoring, ranking ( `modules/scoring.py`, `tests/test_scoring.py` ) | Done |
 
 ## Project Structure
 
@@ -105,6 +105,20 @@ and writes `hpo_similarity.csv` (one row per variant).
 - Details (terms in plain words, method, test on known cases, limits): `docs/phenotype_similarity.md`.
 - Reading order of the code: `phenotype_analysis.py` (the flow) -> `hpo_parser.py` (patient terms) -> `gene_phenotype_mapping.py` (gene terms) -> `phenotype_jaccard.py` (Jaccard) -> `phenotype_ic_similarity.py` (Resnik, SimGIC, percentiles). Tests: `tests/test_phenotype.py`.
 
+## Module 4: Variant Prioritization & Scoring
+
+`modules/scoring.py` merges the annotated variants from Module 2 with the phenotype similarity scores from Module 3 on `variant_key`, computes normalized `[0, 1]` evidence scores across four dimensions, and outputs a ranked candidate table. Run standalone with `python -m modules.scoring` or via `run_scoring_pipeline()`.
+
+- **Input:** `annotated_variants.csv` (from Module 2) and `hpo_similarity.csv` (from Module 3). File paths follow the project layout.
+- **Output:** `ranked_variants.csv` (`data/processed/ranked_variants.csv`), sorted descending by `final_score` with `rank`, component score columns, `available_criteria_count`, and `missing_data_flag`.
+- **Scores & Default Weights (`sum = 1.00`):**
+  - `clinical_score` (`0.35`): ClinVar significance score scaled by `clinvar_stars` (`position_only`, `not_found`, `skipped_symbolic` stay `NA`).
+  - `phenotype_score` (`0.30`): uses `hpo_resnik_percentile` (Resnik) from Module 3; raw Jaccard similarity is not used.
+  - `rarity_score` (`0.20`): stepwise score from `max(gnomad_af, gnomad_popmax_af)` 
+  - `functional_score` (`0.15`): Ensembl VEP worst `consequence` severity, falling back to VEP `impact`.
+- **Missing data & QC:** variants with both `clinical_score` and `hpo_resnik_percentile` missing are excluded (no evidence data retrieved); variants with at least one of the two present are retained. Remaining missing sub-scores stay `NA` (never `0`) and weights re-normalize across available criteria per variant (`available_criteria_count`, `missing_data_flag` when `< 4`). Failing VCF filters (`filter_pass == False` and `filter_missing == False`) or `missing_gt == True` apply a `0.50` penalty factor (`qc_penalty_factor`). `is_causal` is excluded from scoring.
+
+
 ## Processed Data Files
 
 `main.py` writes CSV files that all other parts read. Column names are the same for both datasets, only the rows differ.
@@ -125,6 +139,7 @@ and writes `hpo_similarity.csv` (one row per variant).
 | `patient_diseases.csv` | EGA | `case_id, disease_id, disease_label` |
 | `known_genes.csv` | EGA | `case_id, gene_symbol` (kept for reference only) |
 | `known_gene_variants.csv` | EGA | same columns as `clean_variants.csv`, only variants inside the documented causative gene |
+| `ranked_variants.csv` | test + EGA | ranked candidates sorted by `final_score`, `clinical_score`, `functional_score`, `rarity_score`, `hpo_resnik_percentile`, `available_criteria_count`, `score_missing_flag`, `rank` |
 
 Usage rules for the other parts:
 
