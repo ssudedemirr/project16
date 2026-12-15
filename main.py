@@ -21,11 +21,18 @@ Notes
   gnomAD and ClinVar -> annotated_variants.csv (+ _provenance.json) in the same
   folder. The EGA candidates are read from data/processed/ega/ and the output
   stays there (never pushed to GitHub). Skipped if the candidate file is missing.
+- Step 11 (Module 3): HPO phenotype similarity of every annotated variant ->
+  hpo_similarity.csv (+ _provenance.json) in the same folder. Needs data/raw/hp.obo and
+  data/raw/phenotype_to_genes.txt (public HPO files, see docs/phenotype_similarity.md).
+  The test patient only checks that the pipeline runs; it is not project data.
+  The EGA input and output stay in data/processed/ega/ (never stored in GitHub).
+  If an HPO file is missing the step is skipped and the pipeline continues.
 - The next modules (scoring, ranking) will be called from here.
 """
 
 from modules import data_loader, variant_filter
 from modules import variant_annotation  # Module 2
+from modules import phenotype_analysis  # Module 3
 
 # ---- Settings ----
 RUN_TEST_DATA = True                 # Steps 2-5: Phenopacket Store test data
@@ -36,6 +43,9 @@ RUN_FILTER = True                    # Step 9: variant filtering (test data: sec
 FILTER_EGA = False                   # Step 9 for EGA: takes hours, needs EGA files
 RUN_ANNOTATION = True                # Step 10 (Module 2): annotate candidate variants
 ANNOTATE_EGA = True                  # Step 10 for EGA: needs data/processed/ega/candidate_variants.csv
+RUN_HPO = True                       # Step 11 (Module 3): HPO phenotype similarity
+HPO_EGA = True                       # Step 11 for EGA: needs data/processed/ega/annotated_variants.csv
+HPO_DOWNLOAD = True                  # Step 11: download missing public HPO files (fixed release, about 60 MB, once)
 
 
 def section(title):
@@ -71,6 +81,10 @@ def main():
     if RUN_ANNOTATION:
         section("Step 10 - Module 2: variant annotation (VEP, gnomAD, ClinVar)")
         variant_annotation.run_settings(run_test=RUN_TEST_DATA, run_ega=ANNOTATE_EGA)
+
+    if RUN_HPO:
+        section("Step 11 - Module 3: HPO phenotype similarity")
+        phenotype_analysis.run_settings(run_test=RUN_TEST_DATA, run_ega=HPO_EGA, download_hpo=HPO_DOWNLOAD)
 
 
 if __name__ == "__main__":
