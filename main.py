@@ -34,6 +34,7 @@ from modules import data_loader, variant_filter
 from modules import variant_annotation  # Module 2
 from modules import phenotype_analysis  # Module 3
 from modules import scoring  # Module 4
+import os
 
 # ---- Settings ----
 RUN_TEST_DATA = True                 # Steps 2-5: Phenopacket Store test data
