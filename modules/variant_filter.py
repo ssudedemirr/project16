@@ -1,3 +1,4 @@
+
 """Module 1 (last step): reduce a large variant table to a small candidate set.
 
 This stage does NOT rank or score. It only reduces the number of variants
@@ -73,10 +74,10 @@ FORCE_RERUN = False      # True = never resume, always filter from scratch
 GNOMAD_PAUSE = 2.0         # seconds between gnomAD requests (rate limit)
 GNOMAD_RETRY_ROUNDS = 6    # extra rounds for variants whose gnomAD request failed
 GNOMAD_RETRY_WAIT = 60     # seconds before retry round n = n * this value
-# Only protein-relevant consequences are kept, on purpose. Rare splice terms
-# (e.g. splice_donor_5th_base_variant, splice_donor_region_variant,
-# splice_polypyrimidine_tract_variant) and non-coding / UTR variants are not
-# in this list, so such variants are dropped (see README, Limits).
+# Only protein-relevant consequences are kept, on purpose. Intronic, UTR,
+# other non-coding and synonymous variants are not in this list, so they are
+# dropped (see README, Limits). The three rare splice terms at the end of the
+# set (donor_region, donor_5th_base, polypyrimidine_tract) ARE kept.
 KEEP_CONSEQUENCES = {
     "transcript_ablation", "splice_acceptor_variant", "splice_donor_variant",
     "stop_gained", "frameshift_variant", "stop_lost", "start_lost",
@@ -158,8 +159,10 @@ def annotate_gnomad_with_retry(table, rounds=GNOMAD_RETRY_ROUNDS,
     rate limit (HTTP 429) can recover. Returns a DataFrame indexed by
     variant_key. Variants that still fail keep their api_error status.
     """
+    # first pass over all variants
     result = _gnomad_once(table)
     for attempt in range(1, rounds + 1):
+        # only api_error variants are asked again; wait = 60, 120, 180 ... s
         failed = result.index[_is_api_error(result["gnomad_status"])]
         if len(failed) == 0:
             break
@@ -181,10 +184,13 @@ def run_filter(variants, genome_build=None, answer_key=None, max_af=MAX_AF,
                 later module reads one format.
     log:        DataFrame with step, rows, variants, answer_key_present.
     """
+    # split multi-allelic rows, add variant_key (chrom-pos-ref-alt) and genome_build
     table = normalize_variants(variants, genome_build)
+    # answer key = logging only, it never decides which rows are kept
     answer = _answer_key_set(answer_key)
     log = []
 
+    # one log line per step: rows, unique variants, answer variant still present?
     def record(step, **extra):
         row = {"step": step, "rows": len(table),
                "variants": table["variant_key"].nunique()}
@@ -193,13 +199,18 @@ def run_filter(variants, genome_build=None, answer_key=None, max_af=MAX_AF,
         row.update(extra)
         log.append(row)
 
+    # baseline numbers before any filter
     record("input (multi-allelic split)")
 
+    # step 1a (local, free): remove ./. genotypes
     table = step_missing_gt(table)
     record("genotype not missing")
+    # step 1b (local, free): keep only carriers of an ALT allele
     table = step_carries_alt(table)
     record("genotype carries ALT")
 
+    # step 2: VEP annotates each UNIQUE variant once (not once per sample),
+    # in blocks of VEP_CHUNK so that progress can be printed
     print("Ensembl VEP ...")
     unique = table.drop_duplicates("variant_key")
     parts = []
@@ -212,23 +223,29 @@ def run_filter(variants, genome_build=None, answer_key=None, max_af=MAX_AF,
     n_failed = int((table["vep_status"] != "ok").sum())
     if n_failed:
         print(f"WARNING: VEP failed for {n_failed} rows (kept, flagged).")
+    # keep protein-relevant consequences; rows where VEP failed stay (flagged)
     table = step_consequence(table, keep)
     record("VEP: protein-relevant consequence")
 
+    # step 3: gnomAD allele frequency; failed requests (e.g. HTTP 429) are retried
     print("gnomAD ...")
     table = _add(table, annotate_gnomad_with_retry(table))
     n_gnomad_errors = int(_is_api_error(table["gnomad_status"]).sum())
     if n_gnomad_errors:
         print(f"WARNING: gnomAD still failed for {n_gnomad_errors} rows "
               "after all retries (kept, flagged). Run the same command again: only those rows are repeated.")
+    # keep AF <= max_af or NA (NA = not in gnomAD = rare)
     table = step_rare(table, max_af)
     record(f"gnomAD: AF <= {max_af} or absent", gnomad_api_errors=n_gnomad_errors)
 
+    # step 4: ClinVar is annotation only, no row is dropped here
     print("ClinVar ...")
     table = _add(table, annotate_with_clinvar(table))
     record("ClinVar added (no filtering)")
 
+    # flag columns for missing annotation, so scoring can tell 'unknown' from 'zero'
     table = add_missing_flags(table)
+    # provenance for the report: which server/dataset (per build) and when
     table["annotation_sources"] = [
         f"VEP:{VEP_SERVERS[b].split('//')[1]};gnomAD:{GNOMAD_DATASETS[b]};"
         f"ClinVar:NCBI-eutils" for b in table["genome_build"]]
@@ -253,10 +270,12 @@ def repair_file(candidate_path, answer_path=None, max_af=MAX_AF):
         print("Nothing to repair.")
         return 0
 
+    # safety copy before the file is overwritten
     backup = path.with_name(path.stem + "_before_repair.csv")
     shutil.copy2(path, backup)
     print("Backup:", backup)
 
+    # ask gnomAD only for the failed variants (each variant once)
     again = annotate_gnomad_with_retry(df[failed].drop_duplicates("variant_key"))
     for column in GNOMAD_COLUMNS:
         if column not in df.columns:
@@ -265,14 +284,17 @@ def repair_file(candidate_path, answer_path=None, max_af=MAX_AF):
     for column in GNOMAD_COLUMNS:
         df.loc[failed, column] = df.loc[failed, "variant_key"].map(again[column])
 
+    # rows that still have no gnomAD answer after the retries
     n_left = int(_is_api_error(df["gnomad_status"]).sum())
     n_before = len(df)
+    # the AF filter could not be applied to failed rows before, so apply it now
     df = step_rare(df, max_af).reset_index(drop=True)
     df = add_missing_flags(df)
     df.to_csv(path, index=False)
     print(f"gnomAD filter on repaired rows: {n_before} -> {len(df)} rows")
     print(f"Rows still without a gnomAD answer: {n_left}")
 
+    # keep the filter summary consistent with the repaired file
     summary_path = path.with_name(path.stem + "_filter_summary.csv")
     if summary_path.exists():
         summary = pd.read_csv(summary_path)
@@ -324,12 +346,14 @@ def filter_file(input_path, output_path, answer_path=None, force=False):
         answer_key = pd.read_csv(answer_path, dtype={"chromosome": str})
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    # full pipeline: local steps -> VEP -> gnomAD -> ClinVar
     candidates, log = run_filter(variants, answer_key=answer_key)
     candidates.to_csv(output_path, index=False)
     summary = output_path.with_name(output_path.stem + "_filter_summary.csv")
     log.to_csv(summary, index=False)
 
     print(log.to_string(index=False))
+    # n_in = unique variants before any filter (first log row)
     n_in = int(log["variants"].iloc[0])
     n_out = int(candidates["variant_key"].nunique())
     print(f"Reduction: {n_in} -> {n_out} variants")
@@ -347,6 +371,7 @@ def run_settings(run_test=None, run_ega=None):
         run_test = RUN_TEST_DATA
     if run_ega is None:
         run_ega = RUN_EGA
+    # each job = (title, folder, input file); test data = GRCh38, EGA = GRCh37
     jobs = []
     if run_test:
         jobs.append(("Test data (CRELD1, GRCh38)", PROCESSED_DIR,
@@ -365,12 +390,14 @@ def run_settings(run_test=None, run_ega=None):
         if not input_path.exists():
             print(f"Skipped: {input_path} not found. Run 'python main.py' first.")
             continue
+        # output: candidate_variants.csv next to the input; answer key = reported_variants.csv
         filter_file(input_path, folder / "candidate_variants.csv",
                     folder / "reported_variants.csv", force=FORCE_RERUN)
     return 0
 
 
 def main(argv):
+    # no file names -> use the settings at the top; 2-3 file names -> run one file
     force = "--force" in argv
     argv = [a for a in argv if a != "--force"]
     if len(argv) == 1:
