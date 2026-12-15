@@ -140,7 +140,7 @@ Tests how stable the ranking of Module 4a (`scoring.py`) is. It does not change 
 - **Run & Tests:**
   ```bash
   python -m modules.sensitivity_analysis data/processed/ranked_variants.csv
-  python -m pytest tests/test_sensitivity.py -v
+  python -m pytest tests/test_sensitivity.py -v ```
 
 ## Processed Data Files
 
