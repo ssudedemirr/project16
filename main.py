@@ -33,6 +33,7 @@ Notes
 from modules import data_loader, variant_filter
 from modules import variant_annotation  # Module 2
 from modules import phenotype_analysis  # Module 3
+from modules import scoring  # Module 4
 
 # ---- Settings ----
 RUN_TEST_DATA = True                 # Steps 2-5: Phenopacket Store test data
@@ -46,7 +47,7 @@ ANNOTATE_EGA = True                  # Step 10 for EGA: needs data/processed/ega
 RUN_HPO = True                       # Step 11 (Module 3): HPO phenotype similarity
 HPO_EGA = True                       # Step 11 for EGA: needs data/processed/ega/annotated_variants.csv
 HPO_DOWNLOAD = True                  # Step 11: download missing public HPO files (fixed release, about 60 MB, once)
-
+RUN_SCORING = True                   # Step 12 (Module 4): weighted score and ranking
 
 def section(title):
     print("\n" + "=" * 70)
@@ -85,6 +86,27 @@ def main():
     if RUN_HPO:
         section("Step 11 - Module 3: HPO phenotype similarity")
         phenotype_analysis.run_settings(run_test=RUN_TEST_DATA, run_ega=HPO_EGA, download_hpo=HPO_DOWNLOAD)
+
+    if RUN_SCORING:
+        section("Step 12 - Module 4: weighted score and ranking")
+        jobs = []
+        
+        if RUN_TEST_DATA:
+            jobs.append(("Test data (pipeline check only)", "data/processed"))
+            
+        if HPO_EGA:
+            jobs.append(("EGA data", "data/processed/ega"))  
+        for label, folder in jobs:
+            annotated = os.path.join(folder, "annotated_variants.csv")
+            if not os.path.exists(annotated):
+                print(label + ": skipped (" + annotated + " not found)")
+                continue
+            print("--- " + label + " ---")
+            scoring.run_scoring_pipeline(
+                annotated_csv_path=annotated,
+                hpo_similarity_csv_path=os.path.join(folder, "hpo_similarity.csv"),
+                output_csv_path=os.path.join(folder, "ranked_variants.csv"),
+            )
 
 
 if __name__ == "__main__":
