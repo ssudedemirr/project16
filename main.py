@@ -59,25 +59,25 @@ def section(title):
 def main():
     paths = data_loader.get_paths()
 
-    section("Step 1 - Project folders and .gitignore")
+    section("Step 1 - Module 1: Project folders and .gitignore")
     data_loader.setup_project(paths)
 
     if RUN_TEST_DATA:
-        section("Steps 2-5 - Test data (Phenopacket Store, GRCh38)")
+        section("Steps 2-5 - Module 1: Test data (Phenopacket Store, GRCh38)")
         data_loader.prepare_test_data(paths, n_controls=N_CONTROLS, seed=SEED)
 
     if RUN_EGA:
-        section("Step 6 - EGA gVCF and Phenopacket (GRCh37)")
+        section("Step 6 - Module 1: EGA gVCF and Phenopacket (GRCh37)")
         ega = data_loader.process_ega(paths)
 
-        section("Step 7 - Spiked-in causative variant check")
+        section("Step 7 - Module 1: Spiked-in causative variant check")
         data_loader.check_ega_truth(ega, paths)
 
-    section("Step 8 - Output files")
+    section("Step 8 - Module 1: Output files")
     data_loader.check_outputs(paths)
 
     if RUN_FILTER:
-        section("Step 9 - Variant filtering (VEP, gnomAD, ClinVar)")
+        section("Step 9 - Module 1: Variant filtering (VEP, gnomAD, ClinVar)")
         variant_filter.run_settings(run_test=RUN_TEST_DATA, run_ega=FILTER_EGA)
 
     if RUN_ANNOTATION:
