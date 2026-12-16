@@ -90,24 +90,8 @@ def main():
 
     if RUN_SCORING:
         section("Step 12 - Module 4: weighted score and ranking")
-        jobs = []
+        scoring.run_settings(run_test=RUN_TEST_DATA, run_ega=HPO_EGA)
         
-        if RUN_TEST_DATA:
-            jobs.append(("Test data (pipeline check only)", "data/processed"))
-            
-        if HPO_EGA:
-            jobs.append(("EGA data", "data/processed/ega"))  
-        for label, folder in jobs:
-            annotated = os.path.join(folder, "annotated_variants.csv")
-            if not os.path.exists(annotated):
-                print(label + ": skipped (" + annotated + " not found)")
-                continue
-            print("--- " + label + " ---")
-            scoring.run_scoring_pipeline(
-                annotated_csv_path=annotated,
-                hpo_similarity_csv_path=os.path.join(folder, "hpo_similarity.csv"),
-                output_csv_path=os.path.join(folder, "ranked_variants.csv"),
-            )
 
 
 if __name__ == "__main__":
