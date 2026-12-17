@@ -19,3 +19,6 @@ data/raw/hp.obo
 data/raw/phenotype_to_genes.txt
 data/raw/genes_to_disease.txt
 data/raw/phenotype.hpoa
+data/processed/ega_runs/
+data/raw/ega/configs/
+pyega3_output.log
