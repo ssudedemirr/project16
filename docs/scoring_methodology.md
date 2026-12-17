@@ -40,8 +40,11 @@ Grounded in ACMG/AMP variant interpretation principles (Richards et al., 2015) a
 ## 3. Aggregation, QC Penalty & Ranking
 
 * **Dynamic re-normalization (`raw_score = sum(w_i * score_i) / sum(w_i)` over non-`NaN` criteria):** Chosen so missing sub-scores do not pull the total score toward zero.
+* **Coverage Penalty (`coverage_alpha`)**
+When a variant is missing some annotations, weights are re-normalized over the available criteria. To avoid variants with only one criterion (e.g., phenotype score only) outscoring fully supported variants, the updated runs apply a coverage penalty (`coverage_alpha = 0.5`)
 * **Why QC penalty is `0.50` (`final_score = raw_score * 0.50` on failed `FILTER` or missing genotype):** Dropping low-QC variants outright risks losing true hits in noisy calls, while applying a `0.50` penalty pushes lower-confidence calls below clean calls with similar evidence.
 * **Ranking and tie-breaking:** Variants are sorted descending by `final_score` (with `NaN` rows at the bottom), breaking ties by `clinical_score`, `hpo_resnik_percentile`, `rarity_score`, and `functional_score` so ties are resolved deterministically in favor of stronger clinical and phenotype evidence.
+* final_score = (weighted_sum / available_weight) * ((available_weight / sum(weights.values())) ** coverage_alpha) * qc_penalty_factor
 
 ## References
 
