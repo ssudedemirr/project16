@@ -6,7 +6,7 @@ Notes
 -----
 Two data sources, same column names, different builds:
 - Test data (Phenopacket Store, GRCh38) -> data/processed/
-- EGA data (one index case, GRCh37)     -> data/processed/ega/
+- EGA data (Three ndex cases, GRCh37)   -> data/processed/ega/
 
 Test data
 - One patient JSON is read from the Phenopacket Store release zip (downloaded
