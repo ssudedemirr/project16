@@ -9,6 +9,12 @@ How it works
 - main.py always writes to data/processed/ega/. After a successful run that
   folder is MOVED to data/processed/ega_runs/<case>_<role>/, so the next case
   starts clean and nothing is overwritten.
+- If data/processed/ega is not empty at the start, it is the result of the
+  earlier manual case4 run and is moved ONCE to ega_runs/case4_IC.
+- Safety marker: ega_runs/.current_run is written before a case starts and
+  removed after a successful move. If it still exists at the next start, the
+  last run failed or was interrupted. The script then stops, because the
+  leftover data/processed/ega must not be mistaken for case4.
 - Finished cases (folder exists in ega_runs/) are skipped, so the script can be
   started again after an error or an interrupted night run.
 - Config files hold the answer key (copy it by hand from the dataset
@@ -25,12 +31,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-CASES = {"case1": "IC", "case2": "IC","case3": "IC"}
-# case4_IC was run before: move data/processed/ega to data/processed/ega_runs/case4_IC by hand
+CASES = {"case1": "IC", "case2": "IC"}
 
 CONFIG_DIR = Path("data/raw/ega/configs")
 RUNS_DIR = Path("data/processed/ega_runs")
 EGA_OUT = Path("data/processed/ega")
+MARKER = RUNS_DIR / ".current_run"
 PLACEHOLDER = "FILL_ME"
 
 
@@ -75,17 +81,38 @@ def config_is_ready(path):
     return True, "ok"
 
 
+def ega_out_has_files():
+    return EGA_OUT.exists() and any(EGA_OUT.iterdir())
+
+
 def run_all():
     main_text = Path("main.py").read_text(encoding="utf-8")
     if "FILTER_EGA = False" in main_text:
         print("Set FILTER_EGA = True in main.py first.")
         return 1
-    if EGA_OUT.exists() and any(EGA_OUT.iterdir()):
-        print(str(EGA_OUT) + " is not empty. Move it to " + str(RUNS_DIR) +
-              "/<case>_<role> first (e.g. the finished case4_IC run).")
-        return 1
 
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # A marker left from an earlier run means that run failed or was interrupted.
+    # The leftover output in data/processed/ega belongs to that case, NOT to case4.
+    if MARKER.exists():
+        last = MARKER.read_text(encoding="utf-8").strip()
+        print("The last run (" + last + ") did not finish.")
+        print("Check " + str(EGA_OUT) + ": it holds the incomplete output of " + last + ".")
+        print("Delete that folder's contents and the file " + str(MARKER) +
+              ", then run again. (Finished cases are skipped.)")
+        return 1
+
+    # data/processed/ega is not empty and there is no marker: this is the manual case4 run
+    if ega_out_has_files():
+        case4 = RUNS_DIR / "case4_IC"
+        if case4.exists():
+            print(str(EGA_OUT) + " is not empty and " + str(case4) +
+                  " already exists. Check by hand which one to keep.")
+            return 1
+        shutil.move(str(EGA_OUT), str(case4))
+        print("moved existing EGA output to", case4)
+
     for case, role in CASES.items():
         name = case + "_" + role
         target = RUNS_DIR / name
@@ -99,14 +126,17 @@ def run_all():
             continue
 
         print("\n=== running", name)
+        MARKER.write_text(name + "\n", encoding="utf-8")
         env = dict(os.environ, EGA_CONFIG=str(config_path.resolve()))
         result = subprocess.run([sys.executable, "main.py"], env=env)
         finished = result.returncode == 0 and (EGA_OUT / "candidate_variants.csv").exists()
         if not finished:
             print("FAILED or incomplete:", name, "- output left in", EGA_OUT,
-                  "(fix the problem, then move or delete it before the next run)")
+                  "(fix the problem, delete that folder's contents and " + str(MARKER) +
+                  ", then run again)")
             return 1
         shutil.move(str(EGA_OUT), str(target))
+        MARKER.unlink()
         print("saved to", target)
     return 0
 
