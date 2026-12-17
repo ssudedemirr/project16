@@ -92,6 +92,8 @@ SEED = 1         # Fixed random seed for reproducible control selection
 GITIGNORE_RULES = [
     "data/raw/ega/",
     "data/processed/ega/",
+    "data/processed/ega_runs/",
+    "data/raw/ega/configs/",
     "data/raw/all_phenopackets.zip",
     "*.vcf",
     "*.vcf.gz",
