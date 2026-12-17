@@ -1,3 +1,4 @@
+
 """Entry point of the pipeline.
 
 Usage (run from the project root)
@@ -49,6 +50,7 @@ RUN_HPO = True                       # Step 11 (Module 3): HPO phenotype similar
 HPO_EGA = True                       # Step 11 for EGA: needs data/processed/ega/annotated_variants.csv
 HPO_DOWNLOAD = True                  # Step 11: download missing public HPO files (fixed release, about 60 MB, once)
 RUN_SCORING = True                   # Step 12 (Module 4): weighted score and ranking
+COVERAGE_ALPHA = 0.5                 # Step 12: missing-evidence penalty (0 = off, 0.5 = used for the final ranking)
 
 def section(title):
     print("\n" + "=" * 70)
@@ -90,7 +92,7 @@ def main():
 
     if RUN_SCORING:
         section("Step 12 - Module 4: weighted score and ranking")
-        scoring.run_settings(run_test=RUN_TEST_DATA, run_ega=HPO_EGA)
+        scoring.run_settings(run_test=RUN_TEST_DATA, run_ega=HPO_EGA, coverage_alpha=COVERAGE_ALPHA)
         
 
 
