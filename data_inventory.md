@@ -1,6 +1,6 @@
 # Data Inventory
 
-Versions and limitations of the datasets. Why these cases were chosen is explained in `docs/case_selection.md`. Detailed counts and case information for the EGA data are in the project report, not in this repository. A side-by-side overview of both datasets is in the README, section "Datasets"; the processed CSV files are described in the README, section "Processed Data Files".
+Versions and limitations of the datasets. Why these cases were chosen is explained in [`docs/case_selection.md`](../case_selection.md). Detailed counts and case information for the EGA data are in the project report, not in this repository. A side-by-side overview of both datasets is in the README, section "Datasets"; the processed CSV files are described in the README, section "Processed Data Files".
 
 ## 1. Test Patient (Phenopacket Store)
 
