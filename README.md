@@ -1,61 +1,78 @@
 # Automated Multi-Evidence Mathematical Prioritization of Genetic Variants in Rare Diseases
 A reproducible Python pipeline that prioritizes and ranks candidate genetic variants from rare disease VCF/gVCF and
 Phenopacket data by combining multi-source evidence from **Ensembl VEP**, **gnomAD**, **ClinVar**, and **Human Phenotype Ontology (HPO)**.
-
+ 
 ## Status
-
+ 
 | Part | Status |
 |---|---|
 | Module 1: data preparation and variant filtering (`main.py`, `modules/data_loader.py`, `modules/variant_filter.py`) | Done |
 | Module 2: variant annotation (`modules/variant_annotation.py`, `ensembl_annotation.py`, `gnomad_annotation.py`, `clinvar_annotation.py`, `api_utils.py`) | Done |
-| HPO phenotype similarity (`modules/phenotype_*.py`, `hpo_parser.py`) | Done |
-| Module 4: Scoring, ranking ( `modules/scoring.py`, `tests/test_scoring.py` ) | Done |
-| Module 4: Sensitivity analysis (`modules/sensitivity_analysis.py`, `tests/test_sensitivity.py`) | Done |
-
+| Module 3: HPO phenotype similarity (`modules/phenotype_*.py`, `hpo_parser.py`) | Done |
+| Module 4a: Scoring and ranking (`modules/scoring.py`, `tests/test_scoring.py`) | Done |
+| Module 4b: Sensitivity analysis (`modules/sensitivity_analysis.py`, `tests/test_sensitivity.py`) | Done |
+ 
 ## Project Structure
-
-- `main.py`: entry point: runs the data preparation and the variant filtering
+ 
+- `main.py`: entry point: runs Module 1 (data preparation, variant filtering), Module 2 (annotation), Module 3 (HPO similarity) and Module 4a (scoring and ranking) in order
+- `run_cases.py`: runs `main.py` once per EGA case and stores each result in its own folder (see "Running several EGA cases")
+- `run_scoring.py`: re-runs only the scoring step for the EGA cases and prints the rank of the answer-key variant (see "Module 4a: Scoring, ranking")
 - `modules/vcf_parser.py`: VCF/gVCF reading, genome-build detection, QC tables, test-VCF writing
 - `modules/phenotype_parser.py`: Phenopacket parsing (HPO terms, reported variants, diseases, genes)
 - `modules/data_loader.py`: folders, test data, EGA data, answer key check, output check
 - `modules/variant_filter.py`: variant filtering (last step of Module 1): reduces the variant table to a small candidate set
 - `modules/load_data.py`: reads the processed CSV files (`load_data("test")` / `load_data("ega")`); the other parts use it as their input
-- `modules/select_cases.py`: reproduces how the two test cases were chosen (counts and gene symbols only)
+- `modules/select_cases.py`: reproduces how the test cases were chosen (counts and gene symbols only)
 - `modules/variant_annotation.py`, `ensembl_annotation.py`, `gnomad_annotation.py`, `clinvar_annotation.py`, `api_utils.py`: Module 2, variant annotation (Ensembl VEP, gnomAD, ClinVar), described in `docs/annotation.md`
-- `modules/gene_phenotype_mapping.py`, `hpo_parser.py`, `phenotype_jaccard.py`, `phenotype_ic_similarity.py`, `phenotype_analysis.py`: HPO phenotype similarity (Jaccard, Resnik and a p-value), described in `docs/phenotype_similarity.md`
+- `modules/gene_phenotype_mapping.py`, `hpo_parser.py`, `phenotype_jaccard.py`, `phenotype_ic_similarity.py`, `phenotype_analysis.py`: Module 3, HPO phenotype similarity (Jaccard, Resnik and a p-value), described in `docs/phenotype_similarity.md`
 - `modules/validate_phenotype_scores.py`, `summarize_validation.py`: test of the HPO scores on known Phenopacket Store cases (results in `docs/phenotype_similarity.md`, section 6; input zip and result files are not stored in git)
-- `ega_config_example.json`: template of the local EGA config (see "How to Run")
+- `modules/scoring.py`: Module 4a, weighted score and ranking
+- `modules/sensitivity_analysis.py`: Module 4b, stability of the ranking under different weights
+- `ega_config_example.json`: template of a local EGA config (see "How to Run")
+- `notebooks/module2_annotation_demo.ipynb`: demo of the Module 2 annotation on the public test patient
 - `tests/`: unit tests (`python -m pytest tests -v`); `tests/smoke_test_live.py` is a live check that needs internet
-- `docs/case_selection.md`: why these two cases were chosen and how this was checked
+- `docs/case_selection.md`: why these cases were chosen and how this was checked
 - `docs/annotation.md`: how the Module 2 annotation works (sources, matching, missing data)
 - `docs/phenotype_similarity.md`: how the HPO similarity works (columns, terms in plain words, method, test on known cases, limits)
 - `data_inventory.md`: dataset versions, counts, and limitations
-- `.gitignore`: excludes controlled-access EGA files, the local EGA config, VCF/gVCF files, and patient-level records
+- `.gitignore`: excludes controlled-access EGA files, the local EGA configs, per-case EGA results (`data/processed/ega_runs/`), VCF/gVCF files, and patient-level records
 - `data/`, `results/`: pipeline data and outputs
-
+ 
 ## Datasets
-
-| | Test patient | EGA case |
+ 
+| | Test patient | EGA cases |
 |---|---|---|
 | Source | Phenopacket Store (public) | EGA (controlled access, `EGAD00001008392`, synthetic) |
 | Genome build | GRCh38 | GRCh37 |
-| Causal gene | CRELD1 (2 variants) | 1 spiked-in causal variant (see report) |
+| Cases | 1 patient (CRELD1, 2 causal variants) | 3 index cases (`case1`, `case2`, `case4`) |
+| Causal variant | 2 variants in CRELD1 | 1 spiked-in causal variant per case (see report) |
 | Answer key | Phenopacket Store record | Dataset documentation |
 | Evaluation | Causal variants vs. control variants | Variant-level: rank of the spiked-in variant |
-| Scope | whole test VCF | one chromosome of one index case (see report) |
-
+| Scope | whole test VCF | one chromosome per case (see report) |
+ 
 Annotation sources must always match the genome build of the dataset.
-
+ 
 ## How to Run
-
-1. Install Python 3 and the packages `pandas`, `requests` and `pytest`.
+ 
+1. Install Python 3 and the packages `pandas`, `numpy`, `requests`, `scipy` and `pytest`.
 2. Run the pipeline from the project root:
    ```bash
    python main.py
    ```
-   The test data is downloaded automatically (internet needed for the Phenopacket Store archive and the Ensembl gene lookup). Settings (`RUN_TEST_DATA`, `RUN_EGA`, `RUN_FILTER`, `FILTER_EGA`, `N_CONTROLS`, `SEED`) are at the top of `main.py`.
+   The test data is downloaded automatically (internet needed for the Phenopacket Store archive, the Ensembl gene lookup and the annotation APIs). Settings are at the top of `main.py`:
+ 
+   | Setting | Step | Meaning |
+   |---|---|---|
+   | `RUN_TEST_DATA`, `RUN_EGA` | 2-7 | prepare the test data / the EGA data |
+   | `N_CONTROLS`, `SEED` | 2-5 | number of control variants and random seed |
+   | `RUN_FILTER`, `FILTER_EGA` | 9 | variant filtering (EGA takes hours, off by default) |
+   | `RUN_ANNOTATION`, `ANNOTATE_EGA` | 10 | Module 2 annotation |
+   | `RUN_HPO`, `HPO_EGA`, `HPO_DOWNLOAD` | 11 | Module 3 HPO similarity, download of missing HPO files |
+   | `RUN_SCORING`, `COVERAGE_ALPHA` | 12 | Module 4a scoring; missing-evidence penalty (0 = off, 0.5 = used for the final ranking) |
+ 
+   The EGA scoring step uses the same switch as the HPO step (`HPO_EGA`).
 3. **EGA data (optional):** the files are searched under `data/raw/ega/`. To use another folder, set the environment variable `EGA_DIR`. Without EGA files, the EGA steps are skipped.
-4. **EGA config:** the EGA case, its answer key and a gene-region fallback are **not stored in the code**. They are read from a local `ega_config.json` (default folder `data/raw/ega/`, change with `EGA_CONFIG`). Copy `ega_config_example.json`, rename it and fill in your case. This file is in `.gitignore` and must never be committed or shared.
+4. **EGA config:** the EGA case, its answer key and a gene-region fallback are **not stored in the code**. They are read from a local JSON config (default folder `data/raw/ega/`; the file is chosen with the environment variable `EGA_CONFIG`). Copy `ega_config_example.json`, rename it and fill in your case. Config files are in `.gitignore` and must never be committed or shared. For several cases see the next section.
 5. **EGA variant filtering:** set `FILTER_EGA = True` in `main.py`. It sends many variants to VEP and gnomAD and takes hours, so it is off by default. The filtering can also be run alone: `python -m modules.variant_filter` (settings at the top of `modules/variant_filter.py`).
 6. Tests:
    ```bash
@@ -66,18 +83,34 @@ Annotation sources must always match the genome build of the dataset.
    python -m modules.select_cases store data/raw/all_phenopackets.zip
    python -m modules.select_cases ega data/raw/ega     # EGA access only
    ```
-
+ 
+### Running several EGA cases
+ 
+`run_cases.py` runs `main.py` once per EGA case and keeps every result.
+ 
+```bash
+python run_cases.py --init    # writes one config template per case (never overwrites)
+python run_cases.py           # runs every case that is not finished yet
+```
+ 
+- The configs are written to `data/raw/ega/configs/<case>_<role>.json`. Fill in the answer key (gene, chromosome, position, reference and alternate allele, genotype) by hand from the dataset documentation; do not derive it from the data. Cases with an unfilled config are skipped.
+- `FILTER_EGA = True` must be set in `main.py` first, otherwise there is no `candidate_variants.csv` and the later steps are skipped.
+- `main.py` always writes to `data/processed/ega/`. After a successful run this folder is **moved** to `data/processed/ega_runs/<case>_<role>/`, so the next case starts clean. A non-empty `data/processed/ega/` at the first start is treated as the earlier manual `case4` run and moved once to `ega_runs/case4_IC`.
+- Finished cases (folder exists in `ega_runs/`) are skipped, so the script can be started again after an error or an interrupted run.
+- Safety marker: `ega_runs/.current_run` is written before a case starts and removed after the move. If it still exists at the next start, the last run failed or was interrupted and the script stops until the incomplete output is deleted.
+- `data/processed/ega_runs/` is in `.gitignore` and must never be committed.
+ 
 ## Variant Filtering
-
+ 
 Reduces the variant table with general rules. It does not score or rank. Order: (1) drop missing genotypes and rows without an ALT allele; (2) Ensembl VEP: keep protein-relevant consequences; (3) gnomAD: keep allele frequency <= 1 % or absent; (4) ClinVar: annotation only. The filtering reuses the Module 2 annotation functions (VEP, gnomAD, ClinVar); the output of Module 2 itself is `annotated_variants.csv`.
-
+ 
 - The answer key is never used to filter, only to log whether the answer variant is still present after each step.
 - **Requires the Module 2 files.** `modules/variant_filter.py` imports `api_utils.py`, `ensembl_annotation.py`, `gnomad_annotation.py`, `clinvar_annotation.py` and `variant_annotation.py`.
 - Variants absent from gnomAD and variants where VEP failed are kept (flagged), not dropped. The `FILTER` column is not used.
 - Thresholds (`MAX_AF`, `KEEP_CONSEQUENCES`) are at the top of `modules/variant_filter.py`.
 - Failed gnomAD requests (e.g. HTTP 429) are retried; the summary column `gnomad_api_errors` must be 0 before the result is used. Check `vep_status` and `clinvar_status` for `api_error` as well.
 - If a finished result still has failed gnomAD rows, a second run repairs only those rows; `--force` (or `FORCE_RERUN = True`) filters from scratch.
-- Limits: non-coding variants are dropped; multi-allelic records are split per ALT allele but the genotype is not split. Numbers for the EGA case are in the report.
+- Limits: non-coding variants are dropped; multi-allelic records are split per ALT allele but the genotype is not split. Numbers for the EGA cases are in the report.
   
 ## Module 2: Variant Annotation
 
