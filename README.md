@@ -118,6 +118,7 @@ and writes `hpo_similarity.csv` (one row per variant).
   - `rarity_score` (`0.20`): stepwise score from `max(gnomad_af, gnomad_popmax_af)` 
   - `functional_score` (`0.15`): Ensembl VEP worst `consequence` severity, falling back to VEP `impact`.
 - **Missing data & QC:** variants with both `clinical_score` and `hpo_resnik_percentile` missing are excluded (no evidence data retrieved); variants with at least one of the two present are retained. Remaining missing sub-scores stay `NA` (never `0`) and weights re-normalize across available criteria per variant (`available_criteria_count`, `missing_data_flag` when `< 4`). Failing VCF filters (`filter_pass == False` and `filter_missing == False`) or `missing_gt == True` apply a `0.50` penalty factor (`qc_penalty_factor`). `is_causal` is excluded from scoring.
+- Coverage penalty is added to the scoring formula, preventing biased scoring caused by the number of criteria.
 
 ## Module 4: Sensitivity Analysis (`modules/sensitivity_analysis.py`)
 
