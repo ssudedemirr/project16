@@ -42,7 +42,7 @@ Phenopacket data by combining multi-source evidence from **Ensembl VEP**, **gnom
  
 | | Test patient | EGA cases |
 |---|---|---|
-| Source | Phenopacket Store (public) | EGA (controlled access, `EGAD00001008392`, synthetic) |
+| Source | Phenopacket Store (public; Danis et al., 2025) | EGA (controlled access, `EGAD00001008392`, synthetic|
 | Genome build | GRCh38 | GRCh37 |
 | Cases | 1 patient (CRELD1, 2 causal variants) | 3 index cases (`case1`, `case2`, `case4`) |
 | Causal variant | 2 variants in CRELD1 | 1 spiked-in causal variant per case (see report) |
@@ -253,9 +253,10 @@ Usage rules for the other parts:
 - The EGA analysis covers one chromosome of one index case. Details and limitations: see the report and `data_inventory.md`. Why these cases: `docs/case_selection.md`.
 
 ## References
-
-- Danis, D. et al. A corpus of GA4GH phenopackets: Case-level phenotyping for genomic diagnostics and discovery. *Human Genetics and Genomics Advances* 6(1), 100371. https://www.cell.com/hgg-advances/fulltext/S2666-2477(24)00111-8 (Phenopacket Store, used for the test patient)
-- Human genomic and phenotypic synthetic data for the study of rare diseases. European Genome-phenome Archive (EGA), study `EGAS00001005702`, dataset `EGAD00001008392`. Synthetic data: genetic background from the Illumina Platinum / HapMap samples (Eberle, M. A. et al. 2017, *Genome Research* 27: 157-164, doi:10.1101/gr.210500.116) with real causative variants spiked in. Controlled access, not redistributed.
+ 
+- Danis, D. et al. (2025). A corpus of GA4GH phenopackets: Case-level phenotyping for genomic diagnostics and discovery. *Human Genetics and Genomics Advances* 6(1), 100371. https://www.cell.com/hgg-advances/fulltext/S2666-2477(24)00111-8 (Phenopacket Store, used for the test patient)
+- European Genome-phenome Archive. Human genomic and phenotypic synthetic data for the study of rare diseases (Study EGAS00001005702, Dataset EGAD00001008392). https://ega-archive.org/datasets/EGAD00001008392 (controlled access, not redistributed)
+- Eberle, M. A. et al. (2017). A reference data set of 5.4 million phased human variants validated by genetic inheritance from sequencing a three-generation 17-member pedigree. *Genome Research* 27(1), 157-164. https://doi.org/10.1101/gr.210500.116 (Illumina Platinum / HapMap background of the EGA data)
 
 ## Acknowledgements
 
