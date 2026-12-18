@@ -1,0 +1,4 @@
+comparison,A_better,A_worse,ties,p_one_sided,p_bonferroni,top10_diff_pp,top10_diff_95%CI
+resnik vs jaccard,8511,763,904,< 1e-300,< 1e-300,46.0,45.0 to 47.1
+resnik vs simgic,8317,751,1110,< 1e-300,< 1e-300,42.9,41.9 to 44.0
+simgic vs jaccard,5927,2559,1692,< 1e-300,< 1e-300,3.1,2.6 to 3.5

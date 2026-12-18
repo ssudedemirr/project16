@@ -13,7 +13,7 @@ If an optional file is missing, that step is skipped with a message.
 Output (one folder per case):
 - top_variants.png: top 10 variants, part of each criterion in final_score
 - sensitivity_plot.png: rank of the top candidates in each weight scenario
-- score_distribution.png: histograms of final_score, Jaccard and Resnik
+- score_distribution.png: score of every variant by final rank (final_score, Resnik percentile)
 - final_results.csv: main columns, missing_data_flag, is_causal, rank_alpha0
 - results_summary.md: top variants, causal rank, sensitivity, missing data, limitations
 
@@ -206,33 +206,58 @@ def plot_sensitivity(sens_ranks, ranked, out_file):
     print("  Saved:", out_file)
 
 
-# 6. Plot 3: distribution of final_score, Jaccard and Resnik
+# 6. Plot 3: score of every variant by its final rank (final_score and Resnik percentile)
 
 def plot_score_distribution(ranked, out_file):
-    """Histograms of final_score, Jaccard and Resnik, causal variant as a red line."""
-    columns = ["final_score", "hpo_similarity", "hpo_resnik_percentile"]
-    titles = ["Total score", "HPO Jaccard", "HPO Resnik percentile"]
-    causal = ranked[ranked["is_causal"] == True]
+    """Score of every variant, ordered by final rank; the causal variant is a red, labelled point.
 
-    plt.figure(figsize=(13, 4))
-    for k in range(3):
+    x axis: final rank (1 = best), y axis: the score. One point per variant, so the reader can see
+    exactly where the causal variant is and how many variants are above it.
+    Panels: final_score and the phenotype score used in the scoring (Resnik percentile).
+    Jaccard is not shown: it is not used in the scoring (it is compared with Resnik in Module 3).
+    """
+    columns = ["final_score", "hpo_resnik_percentile"]
+    titles = ["Total score", "HPO Resnik percentile (phenotype score)"]
+    # name of the value in the label of the causal point (not a p-value)
+    value_names = ["final score", "Resnik percentile"]
+    data = ranked.sort_values("rank")
+
+    plt.figure(figsize=(10, 4))
+    for k in range(2):
         col = columns[k]
-        plt.subplot(1, 3, k + 1)
-        # drop NA for the histogram, but write the number of NA on the axis
-        values = ranked[col].dropna()
-        n_missing = len(ranked) - len(values)
-        plt.hist(values, 10, color="#257de0", edgecolor="white")
-        line_drawn = False
+        plt.subplot(1, 2, k + 1)
+        # all variants as grey points; NA values are not drawn, their number is written on the axis
+        n_missing = data[col].isna().sum()
+        others = data[(data["is_causal"] == False) & data[col].notna()]
+        plt.scatter(others["rank"], others[col], color="#9e9e9e", s=25, label="other variants")
+        # causal variant(s) as red points with a label
+        causal = data[data["is_causal"] == True]
+        first = True
+        offset = -34   # first label below the point
         for i in range(len(causal)):
-            value = causal.iloc[i][col]
-            if not pd.isna(value):
-                plt.axvline(value, color="red", linestyle="--", label="causal variant")
-                line_drawn = True
+            row = causal.iloc[i]
+            if pd.isna(row[col]):
+                continue
+            label = None
+            if first:
+                label = "causal variant"
+                first = False
+            plt.scatter(row["rank"], row[col], color="red", s=70, zorder=3, label=label)
+            plt.annotate("causal variant\nrank " + str(row["rank"]) + " of " + str(len(data))
+                         + "\n" + value_names[k] + " " + str(round(row[col], 3)),
+                         (row["rank"], row[col]), textcoords="offset points", xytext=(8, offset),
+                         color="red", fontsize=8)
+            offset = 10 if offset < 0 else -34   # next causal label on the other side, so labels do not overlap
         plt.title(titles[k])
-        plt.xlabel(col + " (" + str(n_missing) + " NA)")
-        plt.ylabel("number of variants")
-        if line_drawn:
-            plt.legend(fontsize=7)
+        plt.xlabel("final rank (1 = best)   |   " + str(n_missing) + " NA in " + col)
+        plt.ylabel(col)
+        plt.xticks(range(1, len(data) + 1, max(1, len(data) // 10)))
+        plt.grid(axis="y", alpha=0.3)
+        plt.margins(x=0.15, y=0.4)   # space around the points for the labels
+        if col == "hpo_resnik_percentile":
+            plt.yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])   # a percentile is never above 1
+        plt.legend(fontsize=7, loc="best")   # matplotlib puts the legend where it covers the fewest points
+    plt.suptitle("Where is the causal variant among all " + str(len(data)) + " candidates?")
     plt.tight_layout()
     plt.savefig(out_file, dpi=150)
     plt.close()
@@ -255,7 +280,7 @@ def save_final_results(ranked, ranked_old, out_file):
 
     columns = ["rank", "rank_alpha0", "gene", "variant_key", "consequence", "clinvar_significance",
                "gnomad_af", "clinical_score", "functional_score", "rarity_score",
-               "hpo_resnik_percentile", "hpo_similarity", "final_score",
+               "hpo_resnik_percentile", "final_score",
                "missing_data_flag", "missing_fields", "is_causal"]
     # keep only the columns that exist
     keep = []
@@ -290,6 +315,9 @@ def write_summary(ranked, sens_ranks, sens_table, case_name, out_file):
         row = causal.iloc[i]
         text = "- " + str(row["gene"]) + " " + row["variant_key"] + ": rank " + str(row["rank"])
         text = text + " of " + str(len(ranked))
+        text = text + ", final_score " + str(round(row["final_score"], 4))
+        if "available_criteria_count" in ranked.columns:
+            text = text + ", criteria " + str(row["available_criteria_count"]) + " of 4"
         if "rank_alpha0" in ranked.columns:
             text = text + " (without coverage penalty: rank " + str(row["rank_alpha0"]) + ")"
         f.write(text + "\n")
@@ -300,24 +328,37 @@ def write_summary(ranked, sens_ranks, sens_table, case_name, out_file):
     else:
         keys = causal_keys(ranked)
         f.write("| Scenario | Spearman | Top-k overlap | Causal rank |\n|---|---|---|---|\n")
-        overlap_col = sens_table.columns[-1]  # last column: top3_overlap or top10_overlap
+        # the overlap column is called top3_overlap or top10_overlap (it depends on the number of variants)
+        overlap_col = None
+        for c in sens_table.columns:
+            if c.startswith("top") and c.endswith("_overlap"):
+                overlap_col = c
         for i in range(len(sens_table)):
             row = sens_table.iloc[i]
-            # rank of the causal variant in this scenario
-            causal_rank = "NA"
+            # rank of every causal variant in this scenario (a case can have more than one)
+            causal_ranks = []
             for j in range(len(sens_ranks)):
                 if sens_ranks.iloc[j]["variant_id"] in keys:
-                    causal_rank = str(sens_ranks.iloc[j][row["scenario"]])
+                    causal_ranks.append(str(sens_ranks.iloc[j][row["scenario"]]))
+            causal_text = "NA"
+            if len(causal_ranks) > 0:
+                causal_text = ", ".join(causal_ranks)
+            overlap_text = "NA"
+            if overlap_col is not None:
+                overlap_text = str(row[overlap_col])
             f.write("| " + row["scenario"] + " | " + str(row["spearman_vs_baseline"]) + " | "
-                    + str(row[overlap_col]) + " | " + causal_rank + " |\n")
-        f.write("\nNote: Module 4b used the scoring without coverage penalty.\n")
+                    + overlap_text + " | " + causal_text + " |\n")
+        f.write("\nNote: the Baseline scenario of Module 4b is the final ranking "
+                "(coverage penalty, alpha = 0.5).\n")
 
     f.write("\n## Missing data\n\n")
     for name in SCORE_COLUMNS:
         col = SCORE_COLUMNS[name]
         n_na = ranked[col].isna().sum()
         f.write("- " + name + " (" + col + "): " + str(n_na) + " of " + str(len(ranked)) + " are NA\n")
-    f.write("- Jaccard (hpo_similarity): " + str(ranked["hpo_similarity"].isna().sum()) + " are NA\n")
+    if "available_criteria_count" in ranked.columns:
+        n_full = (ranked["available_criteria_count"] == 4).sum()
+        f.write("- Variants with all four criteria: " + str(n_full) + " of " + str(len(ranked)) + "\n")
     f.write("- Missing values stay NA. They are never set to 0 or 'benign'.\n")
 
     f.write("\n## Limitations\n\n")

@@ -11,9 +11,12 @@ What it does (two questions):
 
 Only public data is used (Phenopacket Store release zip). No EGA data.
 
-Usage:
-    python -m modules.validate_phenotype_scores --zip ~/pps/all_phenopackets.zip \
-        --hpo-dir data/raw --out data/processed/validation --n 600 --seed 1 --workers 2
+Usage (all cases, as in docs/phenotype_similarity.md; about 25 minutes with 2 workers):
+    python -m modules.validate_phenotype_scores --zip data/raw/all_phenopackets.zip \
+        --hpo-dir data/raw --out data/processed/validation --n 0 --workers 2
+(--n 1000 --seed 3 gives a quick random sample of 1,000 cases instead)
+Then make the tables and figures:
+    python -m modules.summarize_validation data/processed/validation/per_case.csv 144
 """
 import argparse
 import json
@@ -121,7 +124,9 @@ def main():
                 print(f"{i}/{len(jobs)} done, {time.time() - t0:.0f}s", flush=True)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    df = pd.DataFrame(rows)
+    # the cases finish in a random order (parallel workers), so sort them by case name:
+    # the same input then always gives the same file and the same bootstrap intervals
+    df = pd.DataFrame(rows).sort_values("case").reset_index(drop=True)
     fname = f"per_case_{a.offset}.csv" if a.limit > 0 else "per_case.csv"
     df.to_csv(out / fname, index=False)
     print("saved", out / fname, "used:", int(df["used"].sum()), "of", len(df))

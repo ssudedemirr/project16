@@ -22,3 +22,5 @@ data/raw/phenotype.hpoa
 data/processed/ega_runs/
 data/raw/ega/configs/
 pyega3_output.log
+# Module 3 benchmark per-case file (made again with validate_phenotype_scores.py)
+data/processed/validation/

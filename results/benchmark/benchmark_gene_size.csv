@@ -1,0 +1,4 @@
+method,median_spearman_score_vs_gene_size,IQR,median_size_of_top50_genes
+jaccard,0.325,0.23 to 0.39,73.5
+simgic,0.338,0.23 to 0.41,84.5
+resnik,0.734,0.63 to 0.83,387.0
