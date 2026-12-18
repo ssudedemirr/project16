@@ -5,7 +5,7 @@ Versions and limitations of the datasets. Why these cases were chosen is explain
 ## 1. Test Patient (Phenopacket Store)
 
 * **Case ID:** `PMID_37947183_Family_F4_individual_P5`
-* **Phenopacket Store release:** `all_phenopackets.zip` from the "latest" release (release tag not recorded); file date 2026-12-11; SHA-256: `d0c70005bb09b87035087516252b6b539fbc0415be7c664b73c9cde7eedf205a` (printed by `main.py`)
+* **Phenopacket Store release:** `all_phenopackets.zip` from release `0.1.27` (fixed in `modules/data_loader.py`); file date 2026-12-11; SHA-256: `d0c70005bb09b87035087516252b6b539fbc0415be7c664b73c9cde7eedf205a` (printed by `main.py`)
 * **HPO terms:** 95 (20 present, 75 excluded)
 * **Causal variants:** 2 (gene: CRELD1)
 * **Genome build:** GRCh38

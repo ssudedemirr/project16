@@ -28,7 +28,9 @@ Notes
   The test patient only checks that the pipeline runs; it is not project data.
   The EGA input and output stay in data/processed/ega/ (never stored in GitHub).
   If an HPO file is missing the step is skipped and the pipeline continues.
-- The next modules (scoring, ranking) will be called from here.
+- Step 12 (Module 4a): weighted score and ranking -> ranked_variants.csv (COVERAGE_ALPHA = 0.5)
+  and ranked_variants_alpha0.csv (without penalty, for comparison). Module 4b and Module 5
+  are not run from here (see the README).
 """
 
 from modules import data_loader, variant_filter

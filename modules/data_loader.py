@@ -82,9 +82,9 @@ from modules.vcf_parser import (
 # ---------------------------------------------------------------------------
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 
-# NOTE: "latest" can change over time; for exact reproducibility use a fixed release tag and cite it in the report.
+# Fixed release 0.1.27 (used in this project); "latest" now points to a newer release with other cases.
 PHENOPACKET_URL = ("https://github.com/monarch-initiative/phenopacket-store/"
-                   "releases/latest/download/all_phenopackets.zip")
+                   "releases/download/0.1.27/all_phenopackets.zip")
 TEST_JSON_NAME = "PMID_37947183_Family_F4_individual_P5.json"
 N_CONTROLS = 5   # Number of control variants (0 = do not create the controls file)
 SEED = 1         # Fixed random seed for reproducible control selection
