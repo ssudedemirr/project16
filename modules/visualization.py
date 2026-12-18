@@ -197,7 +197,7 @@ def plot_sensitivity(sens_ranks, ranked, out_file):
     plt.gca().invert_yaxis()  # rank 1 at the top
     plt.xticks(rotation=30, ha="right", fontsize=8)
     plt.ylabel("rank (1 = best)")
-    plt.title("Rank across weight scenarios (Module 4b, scoring without coverage penalty)")
+    plt.title("Rank across weight scenarios")
     plt.legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1))
     plt.grid(axis="y", alpha=0.3)
     plt.tight_layout()
