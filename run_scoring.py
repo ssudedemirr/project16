@@ -8,7 +8,10 @@ The original ranked_variants.csv is never touched.
 The answer key (reported_variants.csv) is used ONLY after scoring, to print the
 rank of the causal variant. It never enters the scoring itself.
 
-Usage (from the project root):  python run_scoring_new.py
+It also writes <case folder>/ranked_variants_alpha0.csv (the same scoring without
+coverage penalty), used only for comparison in Module 5.
+
+Usage (from the project root):  python run_scoring.py
 """
 
 import os
@@ -87,11 +90,21 @@ def main(case_folders=None):
         rk, sc = reported_rank(ranked, truth_df)
         rk_text = "not ranked" if np.isnan(rk) else int(rk)
         print(f"  Reported variant rank: {rk_text} (final_score={sc})")
-        results.append((case, len(ranked), rk_text))
+
+        # the same scoring without coverage penalty, only for comparison (Module 5)
+        ranked_alpha0 = scoring.run_scoring_pipeline(
+            annotated_csv_path=annotated,
+            hpo_similarity_csv_path=os.path.join(folder, "hpo_similarity.csv"),
+            output_csv_path=os.path.join(folder, "ranked_variants_alpha0.csv"),
+            coverage_alpha=0.0,
+        )
+        rk0, sc0 = reported_rank(ranked_alpha0, truth_df)
+        rk0_text = "not ranked" if np.isnan(rk0) else int(rk0)
+        results.append((case, len(ranked), rk_text, rk0_text))
 
     print("\n" + "=" * 50)
-    for case, n, rk in results:
-        print(f"{case}: ranked {n} variants, reported variant rank = {rk}")
+    for case, n, rk, rk0 in results:
+        print(f"{case}: ranked {n} variants, reported variant rank = {rk} (without coverage penalty: {rk0})")
     return results
 
 

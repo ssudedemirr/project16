@@ -9,8 +9,8 @@ dimensions, and generates a weighted candidate ranking:
 
 1. clinical_score (w = 0.35): ClinVar significance base score * clinvar_stars
    multiplier (0.85 + 0.0375 * clinvar_stars)
-2. phenotype_score (w = 0.30): HPO IC-weighted Resnik percentile
-   (hpo_resnik_percentile) from Module 3
+2. phenotype (w = 0.30): HPO IC-weighted Resnik percentile
+   (column hpo_resnik_percentile) from Module 3
 3. rarity_score (w = 0.20): Stepwise rarity score from max(gnomad_af,
    gnomad_popmax_af) (AF == 0 or not_found -> 1.0, missing NA -> NaN)
 4. functional_score (w = 0.15): Ensembl VEP worst consequence severity score
@@ -390,8 +390,15 @@ def run_settings(run_test=True, run_ega=False, coverage_alpha=0.0):
             output_csv_path=os.path.join(folder, "ranked_variants.csv"),
             coverage_alpha=coverage_alpha,
         )
+        # the same scoring without coverage penalty, only for comparison (Module 5)
+        run_scoring_pipeline(
+            annotated_csv_path=annotated,
+            hpo_similarity_csv_path=os.path.join(folder, "hpo_similarity.csv"),
+            output_csv_path=os.path.join(folder, "ranked_variants_alpha0.csv"),
+            coverage_alpha=0.0,
+        )
 
     
 
 if __name__ == "__main__":
-    run_scoring_pipeline()
+    run_settings(run_test=True, run_ega=False, coverage_alpha=0.5)   # same as main.py (COVERAGE_ALPHA = 0.5)

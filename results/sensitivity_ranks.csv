@@ -1,0 +1,8 @@
+variant_id,Baseline,Equal,Phenotype-first,Clinical-first,LOCO_no_C,LOCO_no_F,LOCO_no_P,LOCO_no_H,No_coverage_penalty,NA_as_zero
+1_180502184_A_AC,1,1,1,1,2,1,1,1,2,1
+17_31229155_T_C,2,3,4,2,5,2,2,2,4,2
+2_199349041_TG_T,3,2,2,4,1,4,4,4,1,6
+3_9944441_CTG_C,4,4,3,5,3,5,3,5,5,3
+15_48463141_G_C,5,5,5,6,4,3,6,6,3,7
+3_9940964_G_A,6,6,6,7,6,6,5,7,6,4
+12_114385521_C_T,7,7,7,3,7,7,7,2,7,5

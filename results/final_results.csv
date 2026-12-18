@@ -1,0 +1,8 @@
+rank,rank_alpha0,gene,variant_key,consequence,clinvar_significance,gnomad_af,clinical_score,functional_score,rarity_score,hpo_resnik_percentile,final_score,missing_data_flag,missing_fields,is_causal
+1,2,ACBD6,1_180502184_A_AC,frameshift_variant,Pathogenic,4.10491618445304e-06,0.85,0.95,0.95,0.9911035396554988,0.9273310618966496,False,,False
+2,4,NF1,17_31229155_T_C,missense_variant,Pathogenic/Likely pathogenic,6.851257822423619e-07,0.851,0.65,0.85,0.9064925231875828,0.837297756956275,False,,False
+3,1,SATB2,2_199349041_TG_T,frameshift_variant,,,,0.95,1.0,0.9723641870149536,0.7866397675493927,True,gnomad_af(not_found);clinvar(position_only),False
+4,5,CRELD1,3_9944441_CTG_C,frameshift_variant,Uncertain significance,2.478434521618765e-05,0.399375,0.95,0.85,0.9998107136096914,0.7522244640829076,False,,True
+5,3,FBN1,15_48463141_G_C,missense_variant,,,,0.65,1.0,0.986939239068711,0.736247575123584,True,gnomad_af(not_found);clinvar(not_found),False
+6,6,CRELD1,3_9940964_G_A,missense_variant,Conflicting classifications of pathogenicity,0.0003234084524843,0.399375,0.65,0.65,0.9998107136096914,0.6672244640829076,False,,True
+7,7,TBX5,12_114385521_C_T,missense_variant,Pathogenic/Likely pathogenic,6.572547782422378e-06,0.851,0.65,0.85,0.2807117168275601,0.6495635150482681,False,,False

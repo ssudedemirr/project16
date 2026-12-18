@@ -1,0 +1,11 @@
+scenario,na_policy,coverage_alpha,w_C,w_F,w_P,w_H,spearman_vs_baseline,top3_overlap,best_causal_rank
+Baseline,renorm,0.5,0.35,0.15,0.2,0.3,1.0,1.0,4
+Equal,renorm,0.5,0.25,0.25,0.25,0.25,0.9643,1.0,4
+Phenotype-first,renorm,0.5,0.2,0.15,0.15,0.5,0.8929,0.6667,3
+Clinical-first,renorm,0.5,0.5,0.15,0.15,0.2,0.6429,0.6667,5
+LOCO_no_C,renorm,0.5,0.0,0.2308,0.3077,0.4615,0.7143,0.6667,3
+LOCO_no_F,renorm,0.5,0.4118,0.0,0.2353,0.3529,0.8929,0.6667,5
+LOCO_no_P,renorm,0.5,0.4375,0.1875,0.0,0.375,0.9286,0.6667,3
+LOCO_no_H,renorm,0.5,0.5,0.2143,0.2857,0.0,0.5586,0.6667,5
+No_coverage_penalty,renorm,0.0,0.35,0.15,0.2,0.3,0.75,0.6667,5
+NA_as_zero,zero,0.0,0.35,0.15,0.2,0.3,0.6071,0.6667,3

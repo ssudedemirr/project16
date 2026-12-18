@@ -15,7 +15,7 @@ Grounded in ACMG/AMP variant interpretation principles (Richards et al., 2015) a
 
 * **Why these weights:** Clinical pathogenicity and patient phenotype match carry the largest weights because they directly link a variant and gene to disease; population rarity and predicted functional impact act as supporting filters rather than overriding strong clinical/phenotype evidence.
 * 
-* **Why missing stays `NaN` (not `0.0`):** Missing annotations are kept as `NaN` and weights are dynamically re-normalized over available criteria per variant, because novel or under-studied variants often lack database entries and should not be unfairly zeroed out. `missing_data_flag` is set to `True` whenever fewer than 4 criteria are available so incomplete rows remain traceable.
+* **Why missing stays `NaN` (not `0.0`):** Missing annotations are kept as `NaN` and weights are dynamically re-normalized over available criteria per variant, because novel or under-studied variants often lack database entries and should not be unfairly zeroed out. `score_missing_flag` is set to `True` whenever fewer than 4 criteria are available so incomplete rows remain traceable.
 
 ## 2. Dimension-Specific 0–1 Rules
 
