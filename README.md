@@ -153,30 +153,30 @@ and writes `hpo_similarity.csv` (one row per variant).
 - **Missing data & QC:** variants with both `clinical_score` and `hpo_resnik_percentile` missing are excluded (no evidence data retrieved); variants with at least one of the two present are retained. Remaining missing sub-scores stay `NA` (never `0`) and weights re-normalize across available criteria per variant (`available_criteria_count`, `missing_data_flag` when `< 4`). Failing VCF filters (`filter_pass == False` and `filter_missing == False`) or `missing_gt == True` apply a `0.50` penalty factor (`qc_penalty_factor`). `is_causal` is excluded from scoring.
 - Coverage penalty is added to the scoring formula, preventing biased scoring caused by the number of criteria.
 
-## Module 4: Sensitivity Analysis (`modules/sensitivity_analysis.py`)
+## Module 4b: Sensitivity Analysis (`modules/sensitivity_analysis.py`)
 
 Tests how stable the ranking of Module 4a (`scoring.py`) is. It does not change the scoring; it re-scores the same four criteria under different settings and compares each ranking with the baseline ranking.
 
-- **Input:** `ranked_variants.csv` from Module 4a (`data/processed/ranked_variants.csv` or `results/ranked_variants.csv`, or passed as a command-line argument; columns `clinical_score` = C, `functional_score` = F, `rarity_score` = P, `hpo_resnik_percentile` = H, plus the QC columns). Column mappings are defined in `CRITERIA_COLUMNS` at the top of the file.
-- **Score:** $S(v) = \sum w_i x_i / \sum w_i$ over the criteria that are available for the variant, multiplied by `0.50` (`QC_PENALTY`) if `filter_pass == False` (with `filter_missing == False`) or `missing_gt == True` (same rule as `scoring.py`). Baseline weights: `C = 0.35, H = 0.30, P = 0.20, F = 0.15`.
+- **Input:** `ranked_variants.csv` from Module 4a (`data/processed/ranked_variants.csv` or passed as a command-line argument; columns `clinical_score` = C, `functional_score` = F, `rarity_score` = P, `hpo_resnik_percentile` = H, plus the QC columns). Column mappings are defined in `CRITERIA_COLUMNS` at the top of the file.
+- **Score:** same as `scoring.py`: $S(v) = \sum w_i x_i / \sum w_i$ over the available criteria, multiplied by the coverage penalty $(\sum_{\text{available}} w_i / \sum w_i)^{\alpha}$ with `COVERAGE_ALPHA = 0.5`, and by `0.50` (`QC_PENALTY`) if `filter_pass == False` (with `filter_missing == False`) or `missing_gt == True`. Baseline weights: `C = 0.35, H = 0.30, P = 0.20, F = 0.15`.
 - **Weighting scenarios (`na_policy = "renorm"`):**
   - `Baseline`: `C = 0.35, F = 0.15, P = 0.20, H = 0.30`
   - `Equal`: `C = 0.25, F = 0.25, P = 0.25, H = 0.25`
   - `Phenotype-first`: `C = 0.20, F = 0.15, P = 0.15, H = 0.50`
   - `Clinical-first`: `C = 0.50, F = 0.15, P = 0.15, H = 0.20`
 - **Leave-one-criterion-out (`LOCO_no_C`, `LOCO_no_F`, `LOCO_no_P`, `LOCO_no_H`):** Sets one criterion weight to `0.0` in turn and re-normalizes the remaining three weights to sum to `1.0`.
-- **Missing data:** Missing annotations are never set to `0` ("harmless"). The default policy (`renorm`) re-normalizes over the available criteria. For comparison, the scenario `NA_as_zero` (`na_policy = "zero"`) shows what would happen if missing criteria were imputed as `0.0`; `sensitivity_na_effect.csv` lists the score and rank shift of every variant with at least one missing criterion. A variant with no available criterion receives `NaN` and is ranked at the bottom.
-- **Metrics:** Spearman rank correlation (`scipy.stats.spearmanr`) and tie-safe top-$k$ overlap (fraction of baseline top-$k$ variants retained in scenario top-$k$ using `method="min"` ranks) against the baseline.
-- **Outputs** (written to `results/`; EGA-derived outputs stay local and are not committed):
-  - `results/sensitivity_table.csv`: Scenario summary (`spearman_vs_baseline`, `top3_overlap` / `top10_overlap`, and `best_causal_rank` when `is_causal` is present).
-  - `results/sensitivity_ranks.csv`: Per-variant rank across all scenarios.
-  - `results/sensitivity_na_effect.csv`: Variant-level score and rank shifts under `NA = 0` vs. `renorm`.
+- **Missing data:** Missing annotations are never set to `0` ("harmless"). The default policy (`renorm`) re-normalizes over the available criteria with `coverage_alpha = 0.5`. For comparison, `No_coverage_penalty` (`coverage_alpha = 0`, the ranking before the coverage penalty) and `NA_as_zero` (`na_policy = "zero"`, equivalent to `coverage_alpha = 1`) are compared with the baseline (`coverage_alpha = 0.5`). `sensitivity_na_effect.csv` lists the score and rank shift of every variant with at least one missing criterion. A variant with no available criterion receives `NaN` and is ranked at the bottom.
+- **Metrics:** Spearman rank correlation (`scipy.stats.spearmanr` — rank correlation, part of the statistics covered in the course) and tie-safe top-$k$ overlap (fraction of baseline top-$k$ variants retained in scenario top-$k$ using `method="min"` ranks) against the baseline.
+- **Outputs** (written to the folder given as second argument, default `results/`; EGA-derived outputs stay local and are not committed):
+  - `sensitivity_table.csv`: Scenario summary (`coverage_alpha`, `spearman_vs_baseline`, `top3_overlap` / `top10_overlap`, and `best_causal_rank` when `is_causal` is present).
+  - `sensitivity_ranks.csv`: Per-variant rank across all scenarios.
+  - `sensitivity_na_effect.csv`: Variant-level score and rank shifts under `NA = 0` and no penalty vs. baseline.
 - **Run & Tests:**
   ```bash
-  python -m modules.sensitivity_analysis data/processed/ranked_variants.csv
-  python -m pytest tests/test_sensitivity.py -v 
-  ```
-  ```
+  python -m modules.sensitivity_analysis <ranked_csv> [output_folder] [reported_variants_csv]
+  python -m modules.sensitivity_analysis data/processed/ega_runs/case1_IC/ranked_variants.csv data/processed/ega_runs/case1_IC
+  python -m pytest tests/test_sensitivity.py -v
+  
 
 ## Module 5: Visualization and Results (`modules/visualization.py`)
 
