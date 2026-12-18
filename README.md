@@ -177,31 +177,40 @@ Tests how stable the ranking of Module 4a (`scoring.py`) is. It does not change 
   python -m modules.sensitivity_analysis data/processed/ega_runs/case1_IC/ranked_variants.csv data/processed/ega_runs/case1_IC
   python -m pytest tests/test_sensitivity.py -v
   
-
 ## Module 5: Visualization and Results (`modules/visualization.py`)
 
-Reads the outputs of the other modules and makes plots, a result table and a short summary for each case. It does not score or rank variants.
+Shows the results of the pipeline. It reads the outputs of `scoring.py` and `sensitivity_analysis.py` and makes plots, a result table and a short summary for each case. It does not score or rank variants.
 
-- **Input** (one folder per case):
-  - `ranked_variants.csv` (from `scoring.py`), final ranking
-  - `ranked_variants_alpha0.csv` (from `scoring.py`), earlier ranking without coverage penalty (optional)
-  - `reported_variants.csv` (from Module 1), answer key (optional)
-  - `sensitivity_ranks.csv`, `sensitivity_table.csv` (from `sensitivity_analysis.py`) (optional)
-  - If an optional file is missing, that step is skipped with a message.
-- **Output:**
-  - `top_variants.png`: top 10 variants, stacked bar of each criterion's part of `final_score` (weights from `scoring.py`)
-  - `sensitivity_plot.png`: rank of the top candidates in each weight scenario of the sensitivity analysis
-  - `score_distribution.png`: histograms of `final_score`, Jaccard and Resnik percentile; the number of NA values is shown on each axis
-  - `final_results.csv`: main columns with `missing_data_flag`, `is_causal` and the earlier rank (`rank_alpha0`)
-  - `results_summary.md`: top candidates, rank of the causal variant, sensitivity table, missing data and limitations
-- **Causal variant:** marked only if it is in `reported_variants.csv`. The answer key is not used for scoring.
-- **Missing data:** NA values stay NA (never 0) and are shown in the plots and the summary.
-- **Where:** test patient → `results/`; EGA cases → `results/ega/<case>/` (in `.gitignore`, never committed). EGA inputs are read from `data/processed/ega_runs/<case>/`.
-- **Run & Tests:**
-  ```bash
-  python -m modules.visualization
-  python -m pytest tests/test_visualization.py -v
-  ```
+**Input** (one folder per case):
+- `ranked_variants.csv` (from `scoring.py`): final ranking (`COVERAGE_ALPHA = 0.5`)
+- `ranked_variants_alpha0.csv` (from `scoring.py`): earlier ranking without coverage penalty, for comparison (optional)
+- `reported_variants.csv` (from Module 1): answer key (optional)
+- `sensitivity_ranks.csv`, `sensitivity_table.csv` (from `sensitivity_analysis.py`) (optional)
+- If an optional file is missing, that step is skipped with a message.
+
+**Weights:** read from `scoring.py` (`DEFAULT_WEIGHTS`), not written again in this module.
+
+**Outputs:**
+- `top_variants.png`: top 10 variants as stacked bars; each part shows how much one criterion (clinical, phenotype, rarity, functional) adds to `final_score`
+- `sensitivity_plot.png`: rank of the top 5 candidates and the causal variant in each weight scenario
+- `score_distribution.png`: histograms of `final_score`, Jaccard (`hpo_similarity`) and Resnik percentile; the causal variant is a red line
+- `final_results.csv`: main columns with `missing_data_flag`, `is_causal` and the earlier rank (`rank_alpha0`)
+- `results_summary.md`: top candidates, rank of the causal variant, sensitivity table, missing data and limitations
+
+**Causal variant:** marked only if it is in `reported_variants.csv`. The answer key is not used for scoring.
+
+**Missing data:** NA values stay NA (never 0). Their number is shown on the plot axes and in `results_summary.md`.
+
+**Where:**
+- Test patient: input `data/processed/`, output `results/`
+- EGA cases: input `data/processed/ega_runs/<case>/`, output `results/ega/<case>/` (in `.gitignore`, never committed)
+
+**Run & Tests:**
+```bash
+python -m modules.visualization
+python -m pytest tests/test_visualization.py -v
+```
+
 
 ## Processed Data Files
 
