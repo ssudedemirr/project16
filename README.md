@@ -139,7 +139,7 @@ and writes `hpo_similarity.csv` (one row per variant).
 - Details (terms in plain words, method, test on known cases, limits): `docs/phenotype_similarity.md`.
 - Reading order of the code: `phenotype_analysis.py` (the flow) -> `hpo_parser.py` (patient terms) -> `gene_phenotype_mapping.py` (gene terms) -> `phenotype_jaccard.py` (Jaccard) -> `phenotype_ic_similarity.py` (Resnik, SimGIC, percentiles). Tests: `tests/test_phenotype.py`.
 
-## Module 4: Scoring, ranking
+## Module 4a: Scoring, ranking
 
 `modules/scoring.py` merges the annotated variants from Module 2 with the phenotype similarity scores from Module 3 on `variant_key`, computes normalized `[0, 1]` evidence scores across four dimensions, and outputs a ranked candidate table. Run standalone with `python -m modules.scoring` or via `run_scoring_pipeline()`.
 
