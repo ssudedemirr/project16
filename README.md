@@ -256,8 +256,7 @@ Usage rules for the other parts:
  
 - Danis, D. et al. (2025). A corpus of GA4GH phenopackets: Case-level phenotyping for genomic diagnostics and discovery. *Human Genetics and Genomics Advances* 6(1), 100371. https://www.cell.com/hgg-advances/fulltext/S2666-2477(24)00111-8 (Phenopacket Store, used for the test patient)
 - European Genome-phenome Archive. Human genomic and phenotypic synthetic data for the study of rare diseases (Study EGAS00001005702, Dataset EGAD00001008392). https://ega-archive.org/datasets/EGAD00001008392 (controlled access, not redistributed)
-- Eberle, M. A. et al. (2017). A reference data set of 5.4 million phased human variants validated by genetic inheritance from sequencing a three-generation 17-member pedigree. *Genome Research* 27(1), 157-164. (Illumina Platinum / HapMap background of the EGA data)
-
+- Eberle, M. A. et al. (2017). A reference data set of 5.4 million phased human variants validated by genetic inheritance from sequencing a three-generation 17-member pedigree. *Genome Research* 27(1), 157-164. https://doi.org/10.1101/gr.210500.116 
 ## Acknowledgements
 
 The EGA synthetic dataset is acknowledged as requested by the data providers: RD-Connect GPAP (https://platform.rd-connect.eu/), EC H2020 project EJP-RD (grant # 825575), EC H2020 project B1MG (grant # 951724) and Generalitat de Catalunya VEIS project (grant # 001-P-001647).
